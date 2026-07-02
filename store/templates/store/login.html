@@ -1,0 +1,43 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Login | NexBuy{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon"><i class="fa-solid fa-lock"></i></span>
+            <h2>Welcome Back</h2>
+            <p>Log in to access your cart and manage your orders</p>
+        </div>
+        
+        <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" name="username" id="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary-gradient btn-large btn-block mt-4">
+                Log In <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>New to NexBuy? <a href="{% url 'register' %}">Create an account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

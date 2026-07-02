@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NexBuy - Modern E-Commerce{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'store/css/main.css' %}">
+    
+    <!-- CSRF Token helper for JS AJAX -->
+    <script type="text/javascript">
+        const user = "{{ request.user }}";
+        const isAuthenticated = {% if request.user.is_authenticated %}true{% else %}false{% endif %};
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+    </script>
+</head>
+<body>
+    <!-- Premium background glowing blur shapes -->
+    <div class="bg-glow-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+    
+    <!-- Header/Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'store' %}" class="nav-logo">
+                <span class="logo-icon"><i class="fa-solid fa-bolt"></i></span>
+                <span class="logo-text">NexBuy</span>
+            </a>
+            
+            <form action="{% url 'store' %}" method="GET" class="nav-search">
+                <input type="text" name="q" placeholder="Search premium items..." value="{{ query|default:'' }}">
+                {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            
+            <nav class="nav-links">
+                <a href="{% url 'store' %}" class="nav-item {% if request.resolver_match.url_name == 'store' %}active{% endif %}">
+                    Catalog
+                </a>
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'orders' %}" class="nav-item {% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+                    My Orders
+                </a>
+                {% endif %}
+            </nav>
+            
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-btn" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                
+                <div class="auth-section">
+                    {% if request.user.is_authenticated %}
+                        <div class="user-profile">
+                            <span class="welcome-msg">Hi, <strong>{{ request.user.username }}</strong></span>
+                            <a href="{% url 'logout' %}" class="btn-logout" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-auth">Login</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary-auth">Sign Up</a>
+                    {% endif %}
+                </div>
+                
+                <a href="{% url 'cart' %}" class="cart-btn" id="cart-nav-link">
+                    <i class="fa-solid fa-shopping-bag"></i>
+                    <span id="cart-badge" class="cart-badge {% if cart_items == 0 %}hidden{% endif %}">{{ cart_items }}</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content Container -->
+    <main class="main-content">
+        <!-- Django Flash Messages (Static Toast Fallback) -->
+        {% if messages %}
+            <div class="django-messages">
+                {% for message in messages %}
+                    <div class="django-message {{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="close-msg-btn">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="{% url 'store' %}" class="footer-logo">
+                    <span class="logo-icon"><i class="fa-solid fa-bolt"></i></span>
+                    <span class="logo-text">NexBuy</span>
+                </a>
+                <p>Curating state-of-the-art products with seamless delivery and premium customer care.</p>
+            </div>
+            
+            <div class="footer-links-grid">
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <a href="{% url 'store' %}">All Products</a>
+                    <a href="{% url 'store' %}?category=Tech">Technology</a>
+                    <a href="{% url 'store' %}?category=Apparel">Apparel</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'orders' %}">Order History</a>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}">Login</a>
+                        <a href="{% url 'register' %}">Register</a>
+                    {% endif %}
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <a href="#">About Us</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Support</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 NexBuy Inc. Built for Pair Programming. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <!-- Cart and Common JS -->
+    <script src="{% static 'store/js/cart.js' %}"></script>
+</body>
+</html>

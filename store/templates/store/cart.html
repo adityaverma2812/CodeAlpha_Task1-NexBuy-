@@ -1,0 +1,107 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Your Cart | NexBuy{% endblock %}
+
+{% block content %}
+<div class="store-container">
+    <h1 class="page-title">Shopping Cart</h1>
+    
+    <div id="cart-content-wrapper">
+        {% if items %}
+            <div class="cart-layout">
+                <!-- Cart Items List (Left Side) -->
+                <div class="cart-items-panel">
+                    <div class="cart-items-header">
+                        <span>Product Details</span>
+                        <span class="text-center">Quantity</span>
+                        <span class="text-right">Total Price</span>
+                    </div>
+                    
+                    <div class="cart-items-list">
+                        {% for item in items %}
+                            <div class="cart-item-row" id="cart-item-row-{{ item.product.id }}">
+                                <div class="cart-item-product">
+                                    <div class="cart-item-image-wrapper">
+                                        <img src="{{ item.product.imageURL }}" alt="{{ item.product.name }}" class="cart-item-image" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop';">
+                                    </div>
+                                    <div class="cart-item-info">
+                                        <span class="item-category">{{ item.product.category }}</span>
+                                        <h3><a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a></h3>
+                                        <span class="item-unit-price">${{ item.product.price }} each</span>
+                                        <button data-product="{{ item.product.id }}" data-action="delete" class="remove-item-btn update-cart">
+                                            <i class="fa-regular fa-trash-can"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="cart-item-qty">
+                                    <div class="quantity-controller qty-sm">
+                                        <button type="button" data-product="{{ item.product.id }}" data-action="remove" class="qty-btn update-cart"><i class="fa-solid fa-minus"></i></button>
+                                        <span class="qty-display" id="qty-display-{{ item.product.id }}">{{ item.quantity }}</span>
+                                        <button type="button" data-product="{{ item.product.id }}" data-action="add" class="qty-btn update-cart"><i class="fa-solid fa-plus"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="cart-item-total">
+                                    <span class="item-total-display" id="item-total-{{ item.product.id }}">${{ item.get_total }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="cart-actions-bottom">
+                        <a href="{% url 'store' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
+                    </div>
+                </div>
+                
+                <!-- Order Summary (Right Side) -->
+                <div class="cart-summary-panel">
+                    <h3>Order Summary</h3>
+                    
+                    <div class="summary-details">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="summary-subtotal">${{ order.get_cart_total }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span class="text-green text-bold">FREE</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Estimated Tax</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-row total-row">
+                            <span>Total</span>
+                            <span id="summary-total">${{ order.get_cart_total }}</span>
+                        </div>
+                    </div>
+                    
+                    <a href="{% url 'checkout' %}" class="btn btn-primary-gradient btn-large btn-block text-center checkout-btn">
+                        Proceed to Checkout <i class="fa-solid fa-credit-card"></i>
+                    </a>
+                    
+                    <div class="checkout-guarantee">
+                        <p><i class="fa-solid fa-shield-check"></i> 100% Secure Checkout Guaranteed</p>
+                        <div class="payment-icons">
+                            <i class="fa-brands fa-cc-visa"></i>
+                            <i class="fa-brands fa-cc-mastercard"></i>
+                            <i class="fa-brands fa-cc-stripe"></i>
+                            <i class="fa-brands fa-cc-apple-pay"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Empty Cart State -->
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+                <h2>Your Shopping Cart is Empty</h2>
+                <p>Looks like you haven't added any products to your cart yet. Visit our catalog to find premium products.</p>
+                <a href="{% url 'store' %}" class="btn btn-primary-gradient">Explore Products</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

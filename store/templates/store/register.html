@@ -1,0 +1,39 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Register | NexBuy{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon"><i class="fa-solid fa-user-plus"></i></span>
+            <h2>Create Account</h2>
+            <p>Sign up to start saving your cart and place secure orders</p>
+        </div>
+        
+        <form method="POST" action="{% url 'register' %}" class="auth-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="field-control-wrapper">
+                        {{ field }}
+                    </div>
+                    {% if field.help_text %}
+                        <small class="form-help-text">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary-gradient btn-large btn-block mt-4">
+                Register Account <i class="fa-solid fa-check"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Log in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

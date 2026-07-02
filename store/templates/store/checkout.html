@@ -1,0 +1,246 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | NexBuy{% endblock %}
+
+{% block content %}
+<div class="store-container">
+    <a href="{% url 'cart' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Return to Cart
+    </a>
+    
+    <h1 class="page-title">Secured Checkout</h1>
+    
+    <div class="checkout-layout">
+        <!-- Shipping & Payment Details Form (Left Side) -->
+        <div class="checkout-forms-panel">
+            <!-- Step 1: Shipping Address -->
+            <div class="checkout-section-card" id="shipping-section">
+                <div class="section-card-header">
+                    <span class="step-badge">1</span>
+                    <h2>Shipping Information</h2>
+                </div>
+                
+                <form id="shipping-form" class="checkout-form">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="address">Street Address</label>
+                            <input type="text" id="address" placeholder="123 Main St" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" placeholder="New York" required>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="state">State / Province</label>
+                            <input type="text" id="state" placeholder="NY" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="zipcode">Zip Code / Postal Code</label>
+                            <input type="text" id="zipcode" placeholder="10001" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-gradient btn-block" id="continue-btn">
+                        Continue to Payment <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Step 2: Payment Details (Initially Locked/Disabled until Shipping Submitted) -->
+            <div class="checkout-section-card locked" id="payment-section">
+                <div class="section-card-header">
+                    <span class="step-badge">2</span>
+                    <h2>Mock Payment Methods</h2>
+                </div>
+                
+                <div id="payment-content" style="display: none;">
+                    <div class="payment-tabs">
+                        <button type="button" class="payment-tab active" onclick="switchPayment('card')">
+                            <i class="fa-solid fa-credit-card"></i> Credit Card
+                        </button>
+                        <button type="button" class="payment-tab" onclick="switchPayment('cod')">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery
+                        </button>
+                    </div>
+                    
+                    <!-- Credit Card Mock Form -->
+                    <form id="card-payment-form" class="checkout-form mt-4">
+                        <div class="form-group">
+                            <label for="cardname">Cardholder Name</label>
+                            <input type="text" id="cardname" placeholder="John Doe" value="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardnumber">Card Number</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fa-solid fa-credit-card"></i>
+                                <input type="text" id="cardnumber" placeholder="4111 2222 3333 4444" value="4111 2222 3333 4444" required>
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="cardexpiry">Expiry Date</label>
+                                <input type="text" id="cardexpiry" placeholder="MM/YY" value="12/28" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cardcvv">CVV</label>
+                                <input type="password" id="cardcvv" placeholder="123" value="123" required>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="submit-order-card" class="btn btn-primary-gradient btn-large btn-block mt-4">
+                            Complete Order &middot; Pay ${{ order.get_cart_total }}
+                        </button>
+                    </form>
+                    
+                    <!-- COD Mock Info -->
+                    <div id="cod-payment-info" class="checkout-form mt-4" style="display: none;">
+                        <div class="info-alert info">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <p>You have selected Cash on Delivery. You will pay the courier in cash when your order is delivered to your address.</p>
+                        </div>
+                        <button type="button" id="submit-order-cod" class="btn btn-primary-gradient btn-large btn-block mt-4">
+                            Complete Order &middot; Cash on Delivery
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="payment-locked-overlay" class="locked-overlay">
+                    <i class="fa-solid fa-lock"></i>
+                    <p>Provide shipping address details above to unlock payment details.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Checkout Order Summary (Right Side) -->
+        <div class="checkout-summary-panel">
+            <h3>Order Summary</h3>
+            <div class="checkout-items-list">
+                {% for item in items %}
+                    <div class="checkout-item-row">
+                        <div class="item-img-wrapper">
+                            <img src="{{ item.product.imageURL }}" alt="{{ item.product.name }}" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop';">
+                            <span class="item-qty-badge">{{ item.quantity }}</span>
+                        </div>
+                        <div class="item-info">
+                            <h4>{{ item.product.name }}</h4>
+                            <span>Category: {{ item.product.category }}</span>
+                        </div>
+                        <div class="item-price">${{ item.get_total }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="summary-divider"></div>
+            
+            <div class="summary-details">
+                <div class="summary-row">
+                    <span>Items Count</span>
+                    <span>{{ order.get_cart_items }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping Fee</span>
+                    <span class="text-green text-bold">FREE</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total-row">
+                    <span>Order Total</span>
+                    <span>${{ order.get_cart_total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // Control Checkout Steps UI Flow
+    document.addEventListener("DOMContentLoaded", () => {
+        const shippingForm = document.getElementById("shipping-form");
+        const paymentSection = document.getElementById("payment-section");
+        const paymentContent = document.getElementById("payment-content");
+        const paymentLockedOverlay = document.getElementById("payment-locked-overlay");
+        
+        shippingForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            // Unlock payment steps
+            paymentSection.classList.remove("locked");
+            paymentLockedOverlay.style.display = "none";
+            paymentContent.style.display = "block";
+            
+            // Highlight step
+            document.getElementById("shipping-section").style.opacity = "0.75";
+            showToast("Shipping details verified. Please select a payment option.", "info");
+        });
+
+        // Click actions for completing order
+        document.getElementById("submit-order-card").addEventListener("click", () => {
+            submitCheckoutOrder();
+        });
+        document.getElementById("submit-order-cod").addEventListener("click", () => {
+            submitCheckoutOrder();
+        });
+    });
+
+    function switchPayment(method) {
+        const tabs = document.querySelectorAll(".payment-tab");
+        const cardForm = document.getElementById("card-payment-form");
+        const codInfo = document.getElementById("cod-payment-info");
+        
+        tabs.forEach(tab => tab.classList.remove("active"));
+        
+        if (method === 'card') {
+            tabs[0].classList.add("active");
+            cardForm.style.display = "block";
+            codInfo.style.display = "none";
+        } else {
+            tabs[1].classList.add("active");
+            cardForm.style.display = "none";
+            codInfo.style.display = "block";
+        }
+    }
+
+    function submitCheckoutOrder() {
+        const shippingInfo = {
+            address: document.getElementById("address").value,
+            city: document.getElementById("city").value,
+            state: document.getElementById("state").value,
+            zipcode: document.getElementById("zipcode").value,
+        };
+        
+        if (!shippingInfo.address || !shippingInfo.city || !shippingInfo.state || !shippingInfo.zipcode) {
+            showToast("Please fill in all shipping coordinates.", "error");
+            return;
+        }
+
+        const url = "/process_order/";
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+            },
+            body: JSON.stringify({
+                'shipping': shippingInfo
+            })
+        })
+        .then((response) => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then((data) => {
+            showToast(data.message || "Order completed successfully!", "success");
+            setTimeout(() => {
+                window.location.href = data.redirect_url;
+            }, 1500);
+        })
+        .catch((error) => {
+            console.error('Error submitting order:', error);
+            showToast(error.message || "An error occurred during checkout processing.", "error");
+        });
+    }
+</script>
+{% endblock %}

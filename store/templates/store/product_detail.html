@@ -1,0 +1,94 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | NexBuy{% endblock %}
+
+{% block content %}
+<div class="store-container">
+    <!-- Back Navigation -->
+    <a href="{% url 'store' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+    </a>
+
+    <div class="product-detail-layout">
+        <!-- Product Image Panel -->
+        <div class="product-detail-image-panel">
+            <div class="product-detail-image-wrapper">
+                <img src="{{ product.imageURL }}" alt="{{ product.name }}" class="product-detail-image" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop';">
+            </div>
+        </div>
+
+        <!-- Product Specs Panel -->
+        <div class="product-detail-specs-panel">
+            <span class="product-detail-badge">{{ product.category }}</span>
+            <h1 class="product-detail-title">{{ product.name }}</h1>
+            
+            <div class="product-detail-rating">
+                <div class="stars text-gold">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star-half-stroke"></i>
+                </div>
+                <span class="rating-number">4.8 / 5.0</span>
+                <span class="review-count">(124 verified reviews)</span>
+            </div>
+
+            <div class="product-detail-price">${{ product.price }}</div>
+
+            <div class="product-detail-stock">
+                <span class="stock-pulse-indicator"></span>
+                <span class="stock-text">In Stock & Ready to Ship</span>
+            </div>
+
+            <div class="product-detail-desc">
+                <h3>Description</h3>
+                <p>{{ product.description|default:"No description available for this premium item. Crafted with top tier materials and custom aesthetics to elevate your lifestyle." }}</p>
+            </div>
+
+            <!-- Custom Quantity Selector & Add to Cart -->
+            <div class="product-detail-actions-panel">
+                <div class="quantity-controller">
+                    <button type="button" class="qty-btn" id="qty-dec-btn" onclick="adjustDetailQty(-1)"><i class="fa-solid fa-minus"></i></button>
+                    <input type="number" id="detail-qty-input" value="1" min="1" max="10">
+                    <button type="button" class="qty-btn" id="qty-inc-btn" onclick="adjustDetailQty(1)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                
+                <button type="button" id="detail-add-btn" data-product="{{ product.id }}" class="btn btn-primary-gradient btn-large add-detail-to-cart">
+                    <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                </button>
+            </div>
+
+            <!-- Trust and Quality Badges -->
+            <div class="trust-badges-grid">
+                <div class="trust-badge-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Free Shipping</span>
+                </div>
+                <div class="trust-badge-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>2-Year Warranty</span>
+                </div>
+                <div class="trust-badge-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>30-Day Returns</span>
+                </div>
+                <div class="trust-badge-item">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Secure Checkout</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    function adjustDetailQty(amount) {
+        const input = document.getElementById('detail-qty-input');
+        let val = parseInt(input.value) + amount;
+        if (val < 1) val = 1;
+        if (val > 10) val = 10;
+        input.value = val;
+    }
+</script>
+{% endblock %}

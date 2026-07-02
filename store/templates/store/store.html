@@ -1,0 +1,88 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Catalog | NexBuy - Modern E-Commerce{% endblock %}
+
+{% block content %}
+<section class="store-hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+        <h1>Discover Premium Essentials</h1>
+        <p>Curated design meets exceptional quality. Elevate your everyday life with our signature items.</p>
+    </div>
+</section>
+
+<div class="store-container">
+    <!-- Category Navigation -->
+    <div class="category-tabs-container">
+        <div class="category-tabs">
+            <a href="{% url 'store' %}{% if query %}?q={{ query }}{% endif %}" 
+               class="category-tab {% if not selected_category %}active{% endif %}">
+                All Products
+            </a>
+            {% for category in categories %}
+                <a href="{% url 'store' %}?category={{ category }}{% if query %}&q={{ query }}{% endif %}" 
+                   class="category-tab {% if selected_category == category %}active{% endif %}">
+                    {{ category }}
+                </a>
+            {% endfor %}
+        </div>
+        
+        {% if query %}
+            <div class="search-status">
+                <span>Search results for: <strong>"{{ query }}"</strong></span>
+                <a href="{% url 'store' %}{% if selected_category %}?category={{ selected_category }}{% endif %}" class="clear-search-btn"><i class="fa-solid fa-circle-xmark"></i> Clear Search</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Product Grid -->
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <span class="product-badge">{{ product.category }}</span>
+                        <a href="{% url 'product_detail' product.id %}">
+                            <img src="{{ product.imageURL }}" alt="{{ product.name }}" class="product-image" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop';">
+                        </a>
+                        <div class="card-overlay-actions">
+                            <a href="{% url 'product_detail' product.id %}" class="btn-quick-view" title="Quick View">
+                                <i class="fa-regular fa-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="product-info">
+                        <div class="product-rating">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star-half-stroke"></i>
+                            <span>4.8</span>
+                        </div>
+                        
+                        <h3 class="product-title">
+                            <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                        </h3>
+                        
+                        <div class="product-footer">
+                            <div class="product-price">${{ product.price }}</div>
+                            <button data-product="{{ product.id }}" data-action="add" class="btn btn-icon btn-primary-gradient update-cart" title="Add to Cart">
+                                <i class="fa-solid fa-cart-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-store-slash"></i></div>
+            <h2>No Products Found</h2>
+            <p>We couldn't find any products matching your selection. Try clearing your filters or searches.</p>
+            <a href="{% url 'store' %}" class="btn btn-primary-gradient">Browse All Items</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
